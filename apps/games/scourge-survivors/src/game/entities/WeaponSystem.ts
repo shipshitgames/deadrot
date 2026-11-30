@@ -341,6 +341,7 @@ export class WeaponSystem {
     this.ctx._fwd.copy(this.ctx.raycaster.ray.direction);
     this.ctx._right.crossVectors(this.ctx._fwd, this.ctx._worldUp).normalize();
     this.ctx._up.crossVectors(this.ctx._right, this.ctx._fwd).normalize();
+    const { _fwd: fwd, _right: right, _up: up } = this.ctx;
 
     // Weapon-tier power spike (#279): the same visual tier that drives the gun's
     // glow/scale also multiplies its hit damage, so climbing a tier is a real reward.
@@ -367,22 +368,22 @@ export class WeaponSystem {
     for (let shot = 0; shot < dualShots; shot++) {
       const rayOrigin = this.ctx._origin.clone();
       const tracerOrigin = (shot === 0 ? muzzleWorld : dualMuzzleWorld).clone();
-      if (dualBonusActive) rayOrigin.addScaledVector(this.ctx._right, shot === 0 ? -0.11 : 0.11);
+      if (dualBonusActive) rayOrigin.addScaledVector(right, shot === 0 ? -0.11 : 0.11);
 
       // Brass, once per trigger pull rather than per pellet — a shotgun throws
       // one hull, not eight. The cannon's drum has no case to throw.
       if (!isCannon) {
         const model = shot === 0 ? this.primaryModel : (this.dualModel ?? this.primaryModel);
         if (model) {
-          this.sys.fx.spawnCasing(model.eject.getWorldPosition(this.ejectWorld), this.ctx._right, this.ctx._up);
+          this.sys.fx.spawnCasing(model.eject.getWorldPosition(this.ejectWorld), right, up);
         }
       }
 
       for (let p = 0; p < pellets; p++) {
-        const dir = this.ctx._fwd.clone();
+        const dir = fwd.clone();
         if (spread > 0) {
-          dir.addScaledVector(this.ctx._right, (Math.random() * 2 - 1) * spread);
-          dir.addScaledVector(this.ctx._up, (Math.random() * 2 - 1) * spread);
+          dir.addScaledVector(right, (Math.random() * 2 - 1) * spread);
+          dir.addScaledVector(up, (Math.random() * 2 - 1) * spread);
           dir.normalize();
         }
         // horizontal knockback direction (push the enemy away from the player)
