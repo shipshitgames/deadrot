@@ -139,9 +139,11 @@ jobs:
     strategy:
       fail-fast: false
       # One runner per affected game that ships its own app-local Playwright
-      # suite. No viewport split — the app-local config is desktop-only — and a
-      # dedicated runner per game sidesteps the shared port-5178 the app config
-      # binds (reuseExistingServer: !CI, so each run owns its own dev server).
+      # suite. The viewport split, where a game has one, is the app-local config's
+      # own business — scourge-survivors runs a desktop and a Pixel 7 project off
+      # this single job. A dedicated runner per game sidesteps the shared port-5178
+      # the app config binds (reuseExistingServer: !CI, so each run owns its own
+      # dev server).
       matrix:
         game: ${{ fromJSON(needs.affected-games.outputs.app_e2e_slugs_json) }}
 
